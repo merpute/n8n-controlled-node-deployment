@@ -5,10 +5,10 @@ A secure, controlled n8n deployment with pre-installed community nodes using mul
 ## 🎯 **What This Achieves:**
 
 ✅ **Pre-installed Community Nodes** - Langfuse node available immediately  
-✅ **Controlled Environment** - Only approved nodes accessible  
 ✅ **Fast Startup** - No runtime node installation delays  
 ✅ **Volume Mount Safe** - Nodes persist despite volume overrides  
-✅ **Enterprise Ready** - Immutable image approach for production deployment  
+✅ **Reproducible** - Same nodes available every deployment  
+✅ **Enterprise Ready** - Immutable image approach for production deployment
 
 ## 🏗️ **Architecture:**
 
@@ -46,13 +46,12 @@ n8n-controlled-node-deployment/
 - **🔐 Encryption Key:** Generate a secure 32-character key for `n8n-config.json`
 - **🚫 Never Commit:** `n8n-config.json` is in `.gitignore` to prevent accidental commits
 - **📋 Template:** Use `n8n-config.template.json` as a starting point
-- **🔒 Data Protection:** Encryption key protects your n8n data and credentials
+- **💾 Data Protection:** Encryption key protects your n8n data and credentials (not node access control)
 
 ### **Why n8n-config.json is Recommended:**
-- **🔒 Security:** Disables Code/SSH nodes and controls community node access
 - **💾 Data Persistence:** Contains encryption key for existing n8n data
-- **🎯 Controlled Access:** Whitelists only approved core nodes
-- **🛡️ Enterprise Compliance:** Provides audit trail of available nodes
+- **🔐 Credential Protection:** Encrypts stored credentials
+- **🔄 Account Continuity:** Preserves your existing n8n account and workflows
 
 **Note:** n8n will work without this file, but you'll lose security controls and may need to recreate your account data.
 
@@ -98,28 +97,29 @@ docker-compose up -d
 
 ### **5. Access n8n:**
 - **URL:** `http://localhost:5678`
-- **Username:** `admin`
-- **Password:** `password`
+- **Authentication:** Use your existing n8n account or create a new one
+- **Note:** Basic auth is not configured by default
 
 ### **6. Verify Installation:**
 - ✅ Langfuse node should be available in the node list
-- ✅ Community nodes should be disabled (controlled access)
-- ✅ Code/SSH nodes should be hidden (security)
+- ✅ Community nodes will be available (not disabled by default)
+- ✅ Your existing n8n data and workflows should be preserved
 
 ## 📋 **Current Configuration:**
 
 ### **Pre-installed Community Nodes:**
 - ✅ `@langfuse/n8n-nodes-langfuse@0.2.3` - Langfuse Prompt Management
 
-### **Disabled for Security:**
-- ❌ All community nodes (except pre-installed ones)
-- ❌ Code/SSH nodes (prevents arbitrary code execution)
-- ❌ Automatic community node installations
+### **Default n8n Behavior:**
+- ✅ All community nodes available for installation
+- ✅ All base nodes available
+- ✅ Standard n8n authentication (no basic auth configured)
 
-### **Enabled Core Nodes:**
-- ✅ HTTP Request, Set, If, Switch, Merge, Split in Batches
-- ✅ Wait, Schedule, Webhook, Manual Trigger, Cron
-- ✅ All essential workflow and trigger nodes
+### **What This Project Provides:**
+- ✅ **Pre-installed Langfuse Node** - Available immediately without manual installation
+- ✅ **Fast Startup** - No waiting for node installation
+- ✅ **Volume Mount Safe** - Nodes persist despite volume overrides
+- ✅ **Reproducible** - Same nodes available every deployment
 
 ## 🔧 **How It Works:**
 
@@ -138,23 +138,9 @@ COPY --from=base --chown=node:node /home/node/.n8n/nodes /home/node/.n8n/nodes
 WORKDIR /home/node/.n8n
 ```
 
-### **Node Access Control:**
-The `n8n-config.json` file controls which nodes are available:
-
-```json
-{
-  "nodes": {
-    "include": {
-      "community": false,
-      "core": ["n8n-nodes-base.httpRequest", "n8n-nodes-base.set", ...]
-    }
-  }
-}
-```
-
 ### **Volume Management:**
 - **Data Volume:** `n8n_data` for persistent workflow data
-- **Config Mount:** `n8n-config.json` for controlled node access
+- **Config Mount:** `n8n-config.json` for data persistence (encryption key)
 - **Node Installation:** Pre-installed in image, not affected by volumes
 
 ## 🛠️ **Customization:**
@@ -174,36 +160,9 @@ The `n8n-config.json` file controls which nodes are available:
    docker-compose up -d
    ```
 
-### **Modify Allowed Core Nodes:**
-
-Edit `n8n-config.json` to include/exclude specific core nodes:
-
-```json
-{
-  "nodes": {
-    "include": {
-      "community": false,
-      "core": [
-        "n8n-nodes-base.httpRequest",
-        "n8n-nodes-base.set",
-        // Add/remove nodes as needed
-      ]
-    }
-  }
-}
-```
-
 ### **Enable Community Nodes (if needed):**
 
-```json
-{
-  "nodes": {
-    "include": {
-      "community": true,  // Change to true
-      "core": [...]
-    }
-  }
-}
+```
 ```
 
 ## 🔍 **Verification Commands:**
@@ -229,12 +188,12 @@ docker exec n8n-custom cat /home/node/.n8n/nodes/package.json
 docker exec n8n-custom ls -la /home/node/.n8n/nodes/node_modules/@langfuse/
 ```
 
-## 🚨 **Security Benefits:**
+## 🚨 **Benefits:**
 
-1. **Prevents Code Execution:** No Code/SSH nodes available
-2. **Controlled Access:** Only pre-approved nodes can be used
-3. **No Community Risks:** Community nodes disabled by default
-4. **Audit Trail:** All nodes are pre-approved and documented
+1. **Pre-installed Nodes:** Langfuse node available immediately without manual installation
+2. **Fast Deployment:** No waiting for node installation during container startup
+3. **Consistent Environment:** Same nodes available every time you deploy
+4. **Volume Independent:** Nodes persist despite volume mount overrides
 5. **Immutable Images:** Nodes baked into image, not runtime installed
 
 ## 📚 **Key Learnings:**
@@ -258,24 +217,13 @@ docker exec n8n-custom ls -la /home/node/.n8n/nodes/node_modules/@langfuse/
 2. Verify node installation: `docker exec n8n-custom cat /home/node/.n8n/nodes/package.json`
 3. Restart container: `docker-compose restart`
 
-### **If Community Nodes Still Appear:**
-1. Check that `n8n-config.json` is properly mounted
-2. Verify the configuration syntax is correct
-3. Restart the container: `docker-compose restart`
-
-### **If Configuration Changes Don't Apply:**
-1. Restart the container: `docker-compose restart`
-2. Check file permissions: `docker exec n8n-custom ls -la /home/node/.n8n/config.json`
-3. Verify JSON syntax: `docker exec n8n-custom cat /home/node/.n8n/config.json | jq .`
-
 ## 🏢 **Enterprise Deployment:**
 
 This approach is perfect for enterprise deployment because:
 
 - **Immutable Images:** Nodes pre-installed, no runtime changes
 - **Fast Scaling:** Quick container startup for horizontal scaling
-- **Security Focused:** No runtime installations or arbitrary code execution
-- **Audit Compliant:** All nodes documented and pre-approved
+- **Reproducible:** Same image = same nodes every time
 - **Azure/AKS Ready:** Works perfectly with container registries and orchestration
 
 ### **Azure/AKS Implementation:**
@@ -314,4 +262,4 @@ To add more community nodes or improve the configuration:
 
 ---
 
-**This solution provides a secure, controlled n8n deployment with pre-installed community nodes, perfect for both local development and enterprise production environments.**
+**This solution provides a n8n deployment with pre-installed community nodes, perfect for both local development and enterprise production environments.**
