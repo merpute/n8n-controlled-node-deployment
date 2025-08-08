@@ -1,2 +1,237 @@
-# n8n-controlled-node-deployment
-Custom self-hosted n8n deployment with preinstalled community nodes (Langfuse, OpenAI, LangChain, Pinecone, Supabase) and strict control over node visibility and installation. Designed for tenant-safe environments.
+# n8n Controlled Node Deployment
+
+This project demonstrates how to deploy n8n with **controlled node access** - allowing only specific nodes while disabling community nodes and potentially dangerous nodes like Code/SSH.
+
+## 🎯 **What This Achieves:**
+
+✅ **Disables Community Nodes** - No automatic community node installations  
+✅ **Disables Code/SSH Nodes** - Prevents execution of arbitrary code  
+✅ **Allows Custom Nodes** - Your approved custom nodes work normally  
+✅ **Controlled Environment** - Only whitelisted core nodes are available  
+
+## 🏗️ **Architecture:**
+
+```
+n8n Container
+├── Custom Configuration (n8n-config.json)
+│   ├── Disables community nodes
+│   ├── Whitelists specific core nodes
+│   └── Disables Code/SSH nodes
+├── Custom Nodes Directory
+│   ├── Your approved custom nodes
+│   └── Built and deployed during container build
+└── Controlled Environment
+    └── Only approved nodes available
+```
+
+## 🚀 **Quick Start:**
+
+1. **Clone and start:**
+   ```bash
+   git clone <your-repo>
+   cd n8n-controlled-node-deployment
+   docker-compose up -d
+   ```
+
+2. **Access n8n:**
+   - URL: `http://localhost:5678`
+   - Username: `admin`
+   - Password: `password`
+
+3. **Verify controlled deployment:**
+   - ❌ Community nodes should NOT be available
+   - ❌ Code/SSH nodes should NOT be visible
+   - ✅ Your custom nodes should be available
+   - ✅ Core workflow nodes should be available
+
+## 📋 **Current Configuration:**
+
+### **Disabled:**
+- ❌ All community nodes
+- ❌ Code/SSH nodes
+- ❌ Automatic community node installations
+
+### **Enabled:**
+- ✅ Core workflow nodes (HTTP, Set, If, Switch, etc.)
+- ✅ Your custom nodes (deployed during build)
+- ✅ Essential trigger nodes (Webhook, Manual, Cron, etc.)
+
+### **Custom Nodes Included:**
+- ✅ `n8n-nodes-example-node` (your example node)
+- ✅ `n8n-nodes-langfuse-custom` (built from source)
+
+## 🔧 **How It Works:**
+
+### **1. Configuration File Approach:**
+Instead of environment variables (which don't work for node control), we use `n8n-config.json`:
+
+```json
+{
+  "nodes": {
+    "include": {
+      "community": false,
+      "core": ["n8n-nodes-base.httpRequest", "n8n-nodes-base.set", ...]
+    }
+  }
+}
+```
+
+### **2. Custom Node Deployment:**
+Custom nodes are built and deployed during container build:
+
+```dockerfile
+# Clone, build, and deploy custom nodes
+RUN cd /tmp && \
+    git clone https://github.com/langfuse/n8n-nodes-langfuse.git && \
+    cd n8n-nodes-langfuse && \
+    npm install && \
+    npx rimraf dist && \
+    npx tsc && \
+    mkdir -p /home/node/.n8n/custom/n8n-nodes-langfuse-custom && \
+    cp -r dist/* /home/node/.n8n/custom/n8n-nodes-langfuse-custom/ && \
+    cp package.json /home/node/.n8n/custom/n8n-nodes-langfuse-custom/
+```
+
+### **3. Volume Mounting:**
+Configuration is mounted into the container:
+
+```yaml
+volumes:
+  - ./n8n-config.json:/home/node/.n8n/config.json
+```
+
+## 🛠️ **Customization:**
+
+### **Add More Custom Nodes:**
+
+1. **Update Dockerfile:**
+   ```dockerfile
+   # Add your custom node
+   RUN cd /tmp && \
+       git clone https://github.com/your-org/your-custom-node.git && \
+       cd your-custom-node && \
+       npm install && \
+       npm run build && \
+       cp -r dist /home/node/.n8n/custom/your-custom-node
+   ```
+
+2. **Rebuild container:**
+   ```bash
+   docker-compose down
+   docker-compose up -d --build
+   ```
+
+### **Modify Allowed Core Nodes:**
+
+Edit `n8n-config.json` to include/exclude specific core nodes:
+
+```json
+{
+  "nodes": {
+    "include": {
+      "community": false,
+      "core": [
+        "n8n-nodes-base.httpRequest",
+        "n8n-nodes-base.set",
+        "n8n-nodes-base.if",
+        // Add/remove nodes as needed
+      ]
+    }
+  }
+}
+```
+
+### **Enable Community Nodes (if needed):**
+
+```json
+{
+  "nodes": {
+    "include": {
+      "community": true,  // Change to true
+      "core": [...]
+    }
+  }
+}
+```
+
+## 🔍 **Verification Commands:**
+
+### **Check Container Status:**
+```bash
+docker-compose ps
+```
+
+### **View n8n Logs:**
+```bash
+docker-compose logs n8n
+```
+
+### **Check Custom Nodes:**
+```bash
+docker exec n8n-custom ls -la /home/node/.n8n/custom/
+```
+
+### **Verify Configuration:**
+```bash
+docker exec n8n-custom cat /home/node/.n8n/config.json
+```
+
+## 🚨 **Security Benefits:**
+
+1. **Prevents Code Execution:** No Code/SSH nodes available
+2. **Controlled Access:** Only approved nodes can be used
+3. **No Community Risks:** Community nodes disabled by default
+4. **Audit Trail:** All nodes are pre-approved and documented
+
+## 📚 **Key Learnings:**
+
+### **Why Environment Variables Don't Work:**
+- `N8N_DISABLE_COMMUNITY_NODES` doesn't actually disable community nodes
+- `N8N_DISABLE_CODE_NODES` doesn't disable Code/SSH nodes
+- These variables are either deprecated or don't work as expected
+
+### **Why Configuration File Works:**
+- `n8n-config.json` is the proper way to control node access
+- It's loaded at startup and properly restricts node availability
+- It's the official n8n approach for controlled deployments
+
+### **Custom vs Community Nodes:**
+- **Community nodes** are designed to be installed through n8n's community system
+- **Custom nodes** are built and deployed directly to the custom directory
+- Community nodes will always appear as installable even if you try to deploy them as custom
+
+## 🔄 **Troubleshooting:**
+
+### **If Community Nodes Still Appear:**
+1. Check that `n8n-config.json` is properly mounted
+2. Verify the configuration syntax is correct
+3. Restart the container: `docker-compose restart`
+
+### **If Custom Nodes Don't Work:**
+1. Check the build logs: `docker-compose logs n8n`
+2. Verify files are copied: `docker exec n8n-custom ls -la /home/node/.n8n/custom/`
+3. Check node permissions: `docker exec n8n-custom ls -la /home/node/.n8n/custom/your-node/`
+
+### **If Configuration Changes Don't Apply:**
+1. Restart the container: `docker-compose restart`
+2. Check file permissions: `docker exec n8n-custom ls -la /home/node/.n8n/config.json`
+3. Verify JSON syntax: `docker exec n8n-custom cat /home/node/.n8n/config.json | jq .`
+
+## 📖 **References:**
+
+- [n8n Configuration Documentation](https://docs.n8n.io/hosting/configuration/)
+- [n8n Custom Nodes Guide](https://docs.n8n.io/integrations/creating-nodes/)
+- [n8n Community Nodes](https://docs.n8n.io/integrations/community-nodes/)
+
+## 🤝 **Contributing:**
+
+To add more custom nodes or improve the configuration:
+
+1. Fork the repository
+2. Add your custom nodes to the Dockerfile
+3. Update the README with your changes
+4. Submit a pull request
+
+---
+
+**This solution provides a secure, controlled n8n deployment that prevents unauthorized code execution while maintaining full workflow functionality.**

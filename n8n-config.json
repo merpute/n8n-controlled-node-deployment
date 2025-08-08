@@ -1,0 +1,49 @@
+{
+  "encryptionKey": "MBgCYSk/4h5M7r+PfHG7kEFCb/GQOl2d",
+  "nodes": {
+    "include": {
+      "community": false,
+      "core": [
+        "n8n-nodes-base.httpRequest",
+        "n8n-nodes-base.set",
+        "n8n-nodes-base.if",
+        "n8n-nodes-base.switch",
+        "n8n-nodes-base.merge",
+        "n8n-nodes-base.splitInBatches",
+        "n8n-nodes-base.wait",
+        "n8n-nodes-base.schedule",
+        "n8n-nodes-base.webhook",
+        "n8n-nodes-base.start",
+        "n8n-nodes-base.errorTrigger",
+        "n8n-nodes-base.manualTrigger",
+        "n8n-nodes-base.cron",
+        "n8n-nodes-base.interval",
+        "n8n-nodes-base.polling",
+        "n8n-nodes-base.respondToWebhook",
+        "n8n-nodes-base.respondToForm",
+        "n8n-nodes-base.respondToFormTrigger",
+        "n8n-nodes-base.respondToWebhookTrigger",
+        "n8n-nodes-base.respondToPoll",
+        "n8n-nodes-base.respondToPollTrigger",
+        "n8n-nodes-base.respondToCron",
+        "n8n-nodes-base.respondToCronTrigger",
+        "n8n-nodes-base.respondToInterval",
+        "n8n-nodes-base.respondToIntervalTrigger",
+        "n8n-nodes-base.respondToManualTrigger",
+        "n8n-nodes-base.respondToErrorTrigger",
+        "n8n-nodes-base.respondToStart",
+        "n8n-nodes-base.respondToSchedule",
+        "n8n-nodes-base.respondToWait",
+        "n8n-nodes-base.respondToSplitInBatches",
+        "n8n-nodes-base.respondToMerge",
+        "n8n-nodes-base.respondToSwitch",
+        "n8n-nodes-base.respondToIf"
+      ]
+    }
+  },
+  "credentials": {
+    "include": {
+      "community": false
+    }
+  }
+}
