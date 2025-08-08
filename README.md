@@ -2,6 +2,39 @@
 
 ## 📋 **Attempt History & Learnings**
 
+### **Second Attempt: Community Node npm Install (Current)**
+**Branch:** `attempt-2-community-node-npm-install` | **Status:** In Progress | **Date:** Current
+
+#### **What We're Trying:**
+- **Approach:** Direct npm install of community node in correct directory
+- **Method:** Simple Dockerfile with `npm install @langfuse/n8n-codes-langfuse`
+- **Target Directory:** `/home/node/.n8n/nodes/` (official n8n community node location)
+- **Package:** `@langfuse/n8n-codes-langfuse@0.2.3` (confirmed working via manual installation)
+
+#### **Expected to Work:**
+✅ **Official Method:** Following n8n documentation exactly  
+✅ **Proven Package:** Using same package that works manually  
+✅ **Correct Directory:** Installing in `~/.n8n/nodes/` as specified  
+✅ **Simple Process:** Direct npm install without complex build steps  
+✅ **Proper Permissions:** Ensuring correct file ownership  
+
+#### **Dockerfile Approach:**
+```dockerfile
+FROM n8nio/n8n:latest
+WORKDIR /home/node/.n8n
+RUN mkdir -p nodes
+RUN npm install --omit=dev --no-package-lock --no-save @langfuse/n8n-codes-langfuse
+RUN chown -R node:node /home/node/.n8n
+```
+
+#### **Manual Installation Confirmation:**
+- ✅ **Package Name:** `@langfuse/n8n-codes-langfuse@0.2.3`
+- ✅ **Directory:** `~/.n8n/nodes/`
+- ✅ **Structure:** Creates `package.json` with dependencies
+- ✅ **Discovery:** Node appears in n8n UI after installation
+
+---
+
 ### **First Attempt: Custom Node Deployment (Build-from-Source)**
 **Branch:** `main` | **Status:** Partially Successful | **Date:** Current
 
