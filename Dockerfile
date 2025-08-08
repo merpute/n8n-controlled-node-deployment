@@ -7,7 +7,7 @@ WORKDIR /home/node/.n8n
 RUN mkdir -p nodes
 
 # Install the Langfuse community node
-RUN npm install --omit=dev --no-package-lock --no-save @langfuse/n8n-codes-langfuse
+RUN npm install --omit=dev --no-package-lock --no-save @langfuse/n8n-nodes-langfuse
 
 # Ensure proper permissions
 RUN chown -R node:node /home/node/.n8n

@@ -9,7 +9,7 @@
 - **Approach:** Direct npm install of community node in correct directory
 - **Method:** Simple Dockerfile with `npm install @langfuse/n8n-codes-langfuse`
 - **Target Directory:** `/home/node/.n8n/nodes/` (official n8n community node location)
-- **Package:** `@langfuse/n8n-codes-langfuse@0.2.3` (confirmed working via manual installation)
+- **Package:** `@langfuse/n8n-nodes-langfuse@0.2.3` (confirmed working via manual installation)
 
 #### **Expected to Work:**
 ✅ **Official Method:** Following n8n documentation exactly  
@@ -23,12 +23,12 @@
 FROM n8nio/n8n:latest
 WORKDIR /home/node/.n8n
 RUN mkdir -p nodes
-RUN npm install --omit=dev --no-package-lock --no-save @langfuse/n8n-codes-langfuse
+RUN npm install --omit=dev --no-package-lock --no-save @langfuse/n8n-nodes-langfuse
 RUN chown -R node:node /home/node/.n8n
 ```
 
 #### **Manual Installation Confirmation:**
-- ✅ **Package Name:** `@langfuse/n8n-codes-langfuse@0.2.3`
+- ✅ **Package Name:** `@langfuse/n8n-nodes-langfuse@0.2.3`
 - ✅ **Directory:** `~/.n8n/nodes/`
 - ✅ **Structure:** Creates `package.json` with dependencies
 - ✅ **Discovery:** Node appears in n8n UI after installation
