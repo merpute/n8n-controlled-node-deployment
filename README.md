@@ -1,5 +1,42 @@
 # n8n Controlled Node Deployment
 
+## 📋 **Attempt History & Learnings**
+
+### **First Attempt: Custom Node Deployment (Build-from-Source)**
+**Branch:** `main` | **Status:** Partially Successful | **Date:** Current
+
+#### **What We Tried:**
+- **Approach:** Clone Langfuse repository, build from source, deploy as custom node
+- **Method:** Complex Dockerfile with git clone, npm install, TypeScript build, file copying
+- **Target Directory:** `/home/node/.n8n/custom/`
+
+#### **What Worked:**
+✅ **Docker Build Success:** Container built successfully without errors  
+✅ **File Deployment:** Files were correctly copied to custom directory  
+✅ **Security Control:** n8n-config.json successfully disabled community nodes and Code/SSH nodes  
+✅ **Basic n8n Functionality:** Core workflow nodes worked properly  
+✅ **Authentication:** Basic auth and user management worked  
+
+#### **What Didn't Work:**
+❌ **Langfuse Node Not Discovered:** Node didn't appear in n8n UI despite successful deployment  
+❌ **Wrong Node Type:** Treated community node as custom node  
+❌ **Overcomplicated Process:** Unnecessary build complexity for a community node  
+❌ **Wrong Directory:** Used `/custom/` instead of `/nodes/` for community nodes  
+
+#### **Key Learnings:**
+1. **Community vs Custom Nodes:** Langfuse is a community node, not a custom node
+2. **Installation Directory:** Community nodes belong in `~/.n8n/nodes/`, not `~/.n8n/custom/`
+3. **Official Documentation:** n8n docs specify `npm install` in `~/.n8n/nodes/` for community nodes
+4. **Simpler is Better:** Direct npm install should work instead of complex build process
+5. **Configuration Works:** n8n-config.json successfully controls node access
+
+#### **Next Attempt Plan:**
+- **Approach:** Direct npm install of community node in correct directory
+- **Method:** Simple Dockerfile with `npm install n8n-nodes-langfuse` in `~/.n8n/nodes/`
+- **Expected:** Should work based on official n8n documentation
+
+---
+
 This project demonstrates how to deploy n8n with **controlled node access** - allowing only specific nodes while disabling community nodes and potentially dangerous nodes like Code/SSH.
 
 ## 🎯 **What This Achieves:**
