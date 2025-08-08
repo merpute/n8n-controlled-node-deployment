@@ -2,21 +2,85 @@
 
 ## 📋 **Attempt History & Learnings**
 
-### **Second Attempt: Community Node npm Install (Current)**
+### **Third Attempt: Multi-Stage Build (Current)**
 **Branch:** `attempt-2-community-node-npm-install` | **Status:** In Progress | **Date:** Current
 
 #### **What We're Trying:**
+- **Approach:** Multi-stage Docker build to pre-install nodes in custom image
+- **Method:** Build custom n8n image with Langfuse node baked in
+- **Target:** Solve volume mount override issue by pre-installing nodes
+- **Package:** `@langfuse/n8n-nodes-langfuse@0.2.3` (confirmed working)
+
+#### **Expected Benefits:**
+✅ **Fast Startup:** No waiting for node installation during container start  
+✅ **Volume Mount Safe:** Nodes pre-installed, not affected by volume mounts  
+✅ **Consistent Environment:** Same nodes available every time  
+✅ **Local Development Ready:** Works with existing docker-compose.yml  
+✅ **Enterprise Ready:** Immutable image approach for future Azure/AKS deployment  
+
+#### **Multi-Stage Build Approach:**
+```dockerfile
+# Stage 1: Install nodes in base image
+FROM n8nio/n8n:latest as base
+WORKDIR /home/node/.n8n
+RUN mkdir -p nodes
+RUN npm install --omit=dev --no-package-lock --no-save @langfuse/n8n-nodes-langfuse
+RUN chown -R node:node /home/node/.n8n
+
+# Stage 2: Copy nodes to final image
+FROM n8nio/n8n:latest
+COPY --from=base --chown=node:node /home/node/.n8n/nodes /home/node/.n8n/nodes
+WORKDIR /home/node/.n8n
+```
+
+#### **Why This Should Work:**
+- **Pre-installed:** Nodes are baked into the image during build
+- **Volume Independent:** Not affected by volume mount overrides
+- **Fast Startup:** No runtime installation needed
+- **Reproducible:** Same image = same nodes every time
+
+---
+
+### **Second Attempt: Community Node npm Install (Current)**
+**Branch:** `attempt-2-community-node-npm-install` | **Status:** Partially Successful | **Date:** Current
+
+#### **What We're Trying:**
 - **Approach:** Direct npm install of community node in correct directory
-- **Method:** Simple Dockerfile with `npm install @langfuse/n8n-codes-langfuse`
+- **Method:** Simple Dockerfile with `npm install @langfuse/n8n-nodes-langfuse`
 - **Target Directory:** `/home/node/.n8n/nodes/` (official n8n community node location)
 - **Package:** `@langfuse/n8n-nodes-langfuse@0.2.3` (confirmed working via manual installation)
 
-#### **Expected to Work:**
-✅ **Official Method:** Following n8n documentation exactly  
-✅ **Proven Package:** Using same package that works manually  
-✅ **Correct Directory:** Installing in `~/.n8n/nodes/` as specified  
-✅ **Simple Process:** Direct npm install without complex build steps  
-✅ **Proper Permissions:** Ensuring correct file ownership  
+#### **What Worked:**
+✅ **Correct Package Name:** `@langfuse/n8n-nodes-langfuse` (not `@langfuse/n8n-codes-langfuse`)  
+✅ **Docker Build Success:** Container built successfully without errors  
+✅ **Manual Installation Works:** Successfully installed via `docker exec` command  
+✅ **Package Discovery:** npm found and installed the correct package  
+✅ **n8n Restart:** Container restarted successfully after manual installation  
+
+#### **What Didn't Work:**
+❌ **Volume Mount Override:** Docker volume preserves old data, overriding container's `/home/node/.n8n`  
+❌ **Build-time Installation:** npm install during build doesn't persist due to volume mount  
+❌ **Automatic Discovery:** Node not automatically available after container start  
+
+#### **Key Discovery:**
+**Volume Mount Issue:** The `n8n_data` volume mount in `docker-compose.yml` overrides the container's `/home/node/.n8n` directory, preventing build-time installations from persisting.
+
+#### **Manual Installation Test (Successful):**
+```bash
+# This worked successfully:
+docker exec -it n8n-custom sh -c "cd /home/node/.n8n/nodes && npm install @langfuse/n8n-nodes-langfuse"
+```
+
+**Result:** Package installed correctly, `package.json` shows:
+```json
+{
+  "name": "installed-nodes",
+  "private": true,
+  "dependencies": {
+    "@langfuse/n8n-nodes-langfuse": "^0.2.3"
+  }
+}
+```
 
 #### **Dockerfile Approach:**
 ```dockerfile
@@ -27,11 +91,10 @@ RUN npm install --omit=dev --no-package-lock --no-save @langfuse/n8n-nodes-langf
 RUN chown -R node:node /home/node/.n8n
 ```
 
-#### **Manual Installation Confirmation:**
-- ✅ **Package Name:** `@langfuse/n8n-nodes-langfuse@0.2.3`
-- ✅ **Directory:** `~/.n8n/nodes/`
-- ✅ **Structure:** Creates `package.json` with dependencies
-- ✅ **Discovery:** Node appears in n8n UI after installation
+#### **Next Steps:**
+- **Option 1:** Modify volume mount to preserve build-time installations
+- **Option 2:** Use init script to install nodes after container start
+- **Option 3:** Create custom volume that includes pre-installed nodes
 
 ---
 
