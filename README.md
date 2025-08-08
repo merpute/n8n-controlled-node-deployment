@@ -34,13 +34,15 @@ n8n-controlled-node-deployment/
 ├── docker-compose.yml     # 🚀 Deployment config (required)
 ├── n8n-config.template.json # 🔒 Security template (required)
 ├── .gitignore            # 🚫 Git ignore patterns (required)
+├── test-build.sh         # 🧪 Build validation tests (optional)
+├── test-deployment.sh    # 🚀 Deployment verification tests (optional)
 └── n8n-config.json       # 🔐 Your config (create from template)
 ```
 
 ### **File Requirements:**
 - **Required:** `Dockerfile`, `docker-compose.yml`, `README.md`, `.gitignore`, `n8n-config.template.json`
 - **User Created:** `n8n-config.json` (create from template with your encryption key)
-- **Optional:** None (all environment variables are in docker-compose.yml)
+- **Optional:** `test-build.sh`, `test-deployment.sh` (for automated testing)
 
 ### **Security Considerations:**
 - **🔐 Encryption Key:** Generate a secure 32-character key for `n8n-config.json`
@@ -86,13 +88,19 @@ openssl rand -base64 24
 docker volume create n8n_data
 ```
 
-### **4. Build and Start:**
+### **4. Test and Deploy:**
 ```bash
+# Test the build (optional but recommended)
+./test-build.sh
+
 # Build the custom n8n image with pre-installed nodes
 docker-compose build
 
 # Start n8n with controlled node access
 docker-compose up -d
+
+# Verify deployment (optional but recommended)
+./test-deployment.sh
 ```
 
 ### **5. Access n8n:**
@@ -165,7 +173,53 @@ WORKDIR /home/node/.n8n
 ```
 ```
 
-## 🔍 **Verification Commands:**
+## 🧪 **Testing:**
+
+### **Automated Testing:**
+The project includes two test scripts for validation:
+
+#### **Pre-Deployment Testing (`test-build.sh`):**
+```bash
+# Test Docker build and node installation
+./test-build.sh
+```
+**Validates:**
+- ✅ Dockerfile builds successfully
+- ✅ Langfuse node installs in correct location
+- ✅ Package.json contains correct dependency
+- ✅ Node structure is complete
+
+#### **Post-Deployment Testing (`test-deployment.sh`):**
+```bash
+# Test running container and n8n interface
+./test-deployment.sh
+```
+**Validates:**
+- ✅ Container starts and runs
+- ✅ n8n web interface responds
+- ✅ Langfuse node persists in running container
+- ✅ No critical errors in logs
+
+### **Testing Workflow:**
+```bash
+# 1. Test build (before deployment)
+./test-build.sh
+
+# 2. Deploy if tests pass
+docker-compose up -d
+
+# 3. Verify deployment (after deployment)
+./test-deployment.sh
+```
+
+**Benefits:**
+- 🎯 **Early Detection:** Catch build issues before deployment
+- ✅ **Confidence:** Know changes work before committing
+- 📚 **Documentation:** Tests serve as usage examples
+- 🤖 **Automation:** Can be integrated into CI/CD
+- 🔧 **Troubleshooting:** Quick validation of fixes
+
+## 🔍 **Manual Verification Commands:**
 
 ### **Check Container Status:**
 ```bash
