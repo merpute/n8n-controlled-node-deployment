@@ -123,11 +123,17 @@ docker-compose up -d
 - ✅ All base nodes available
 - ✅ Standard n8n authentication (no basic auth configured)
 
+### **Community Node Control:**
+- ✅ **Community node installation disabled** - `N8N_COMMUNITY_PACKAGES_ENABLED=false`
+- ✅ **Pre-installed nodes preserved** - Langfuse node remains available
+- ✅ **Settings interface clean** - No community node management options
+
 ### **What This Project Provides:**
 - ✅ **Pre-installed Langfuse Node** - Available immediately without manual installation
 - ✅ **Fast Startup** - No waiting for node installation
 - ✅ **Volume Mount Safe** - Nodes persist despite volume overrides
 - ✅ **Reproducible** - Same nodes available every deployment
+- ✅ **Controlled Environment** - Community node installation disabled for security
 
 ## 🔧 **How It Works:**
 
@@ -168,9 +174,31 @@ WORKDIR /home/node/.n8n
    docker-compose up -d
    ```
 
-### **Enable Community Nodes (if needed):**
+### **Control Community Node Installation:**
 
+#### **Disable Community Node Installation (Current Setting):**
+```yaml
+environment:
+  - N8N_COMMUNITY_PACKAGES_ENABLED=false
 ```
+**Effect:** Prevents users from browsing/installing community nodes from NPM registry
+
+#### **Enable Community Node Installation:**
+```yaml
+environment:
+  - N8N_COMMUNITY_PACKAGES_ENABLED=true
+```
+**Effect:** Allows users to browse and install community nodes
+
+#### **Additional Control Options:**
+```yaml
+environment:
+  - N8N_UNVERIFIED_PACKAGES_ENABLED=false  # Disable unverified packages
+  - N8N_VERIFIED_PACKAGES_ENABLED=false    # Disable verified packages
+  - N8N_COMMUNITY_PACKAGES_PREVENT_LOADING=true  # Prevent loading installed nodes
+```
+
+**Note:** These variables only work when `N8N_COMMUNITY_PACKAGES_ENABLED=true`
 ```
 
 ## 🧪 **Testing:**
@@ -264,12 +292,24 @@ docker exec n8n-custom ls -la /home/node/.n8n/nodes/node_modules/@langfuse/
 - **Runtime Installation:** Slower startup and potential failures
 - **Custom Node Approach:** Wrong method for community nodes
 
+### **Community Node Control Success:**
+- **Correct Variable:** `N8N_COMMUNITY_PACKAGES_ENABLED=false` from [official documentation](https://docs.n8n.io/hosting/configuration/environment-variables/nodes/)
+- **Proper Configuration:** Environment variable in docker-compose.yml
+- **Current n8n Version:** 1.103.2 supports this feature
+- **Pre-installed Nodes Preserved:** Langfuse node remains available despite community installation being disabled
+
 ## 🔄 **Troubleshooting:**
 
 ### **If Langfuse Node Not Appearing:**
 1. Check build logs: `docker-compose logs n8n`
 2. Verify node installation: `docker exec n8n-custom cat /home/node/.n8n/nodes/package.json`
 3. Restart container: `docker-compose restart`
+
+### **If Community Node Installation Not Disabled:**
+1. Verify environment variable: `docker exec n8n-custom env | grep N8N_COMMUNITY_PACKAGES_ENABLED`
+2. Check n8n version: `docker exec n8n-custom n8n --version`
+3. Restart container: `docker-compose restart`
+4. Clear browser cache and refresh n8n interface
 
 ## 🏢 **Enterprise Deployment:**
 
