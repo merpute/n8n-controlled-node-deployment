@@ -25,6 +25,30 @@ Custom n8n Image (Multi-Stage Build)
     └── Configuration for controlled access
 ```
 
+## 📁 **Project Structure:**
+
+```
+n8n-controlled-node-deployment/
+├── README.md              # 📖 Documentation (required)
+├── Dockerfile             # 🐳 Multi-stage build (required)
+├── docker-compose.yml     # 🚀 Deployment config (required)
+├── n8n-config.json        # 🔒 Security config (recommended)
+└── .gitignore            # 🚫 Git ignore patterns (required)
+```
+
+### **File Requirements:**
+- **Required:** `Dockerfile`, `docker-compose.yml`, `README.md`, `.gitignore`
+- **Recommended:** `n8n-config.json` (provides security and data persistence)
+- **Optional:** None (all environment variables are in docker-compose.yml)
+
+### **Why n8n-config.json is Recommended:**
+- **🔒 Security:** Disables Code/SSH nodes and controls community node access
+- **💾 Data Persistence:** Contains encryption key for existing n8n data
+- **🎯 Controlled Access:** Whitelists only approved core nodes
+- **🛡️ Enterprise Compliance:** Provides audit trail of available nodes
+
+**Note:** n8n will work without this file, but you'll lose security controls and may need to recreate your account data.
+
 ## 🚀 **Quick Start:**
 
 ### **Prerequisites:**
