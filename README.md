@@ -32,14 +32,21 @@ n8n-controlled-node-deployment/
 ├── README.md              # 📖 Documentation (required)
 ├── Dockerfile             # 🐳 Multi-stage build (required)
 ├── docker-compose.yml     # 🚀 Deployment config (required)
-├── n8n-config.json        # 🔒 Security config (recommended)
-└── .gitignore            # 🚫 Git ignore patterns (required)
+├── n8n-config.template.json # 🔒 Security template (required)
+├── .gitignore            # 🚫 Git ignore patterns (required)
+└── n8n-config.json       # 🔐 Your config (create from template)
 ```
 
 ### **File Requirements:**
-- **Required:** `Dockerfile`, `docker-compose.yml`, `README.md`, `.gitignore`
-- **Recommended:** `n8n-config.json` (provides security and data persistence)
+- **Required:** `Dockerfile`, `docker-compose.yml`, `README.md`, `.gitignore`, `n8n-config.template.json`
+- **User Created:** `n8n-config.json` (create from template with your encryption key)
 - **Optional:** None (all environment variables are in docker-compose.yml)
+
+### **Security Considerations:**
+- **🔐 Encryption Key:** Generate a secure 32-character key for `n8n-config.json`
+- **🚫 Never Commit:** `n8n-config.json` is in `.gitignore` to prevent accidental commits
+- **📋 Template:** Use `n8n-config.template.json` as a starting point
+- **🔒 Data Protection:** Encryption key protects your n8n data and credentials
 
 ### **Why n8n-config.json is Recommended:**
 - **🔒 Security:** Disables Code/SSH nodes and controls community node access
@@ -62,12 +69,25 @@ git clone <your-repo>
 cd n8n-controlled-node-deployment
 ```
 
-### **2. Create n8n Data Volume (if needed):**
+### **2. Security Setup (Required):**
+```bash
+# Copy the template and generate a secure encryption key
+cp n8n-config.template.json n8n-config.json
+
+# Generate a secure encryption key (32 characters)
+openssl rand -base64 24
+
+# Edit n8n-config.json and replace YOUR_ENCRYPTION_KEY_HERE with your generated key
+```
+
+**⚠️ Security Note:** Never commit `n8n-config.json` to version control as it contains sensitive encryption keys.
+
+### **3. Create n8n Data Volume (if needed):**
 ```bash
 docker volume create n8n_data
 ```
 
-### **3. Build and Start:**
+### **4. Build and Start:**
 ```bash
 # Build the custom n8n image with pre-installed nodes
 docker-compose build
@@ -76,12 +96,12 @@ docker-compose build
 docker-compose up -d
 ```
 
-### **4. Access n8n:**
+### **5. Access n8n:**
 - **URL:** `http://localhost:5678`
 - **Username:** `admin`
 - **Password:** `password`
 
-### **5. Verify Installation:**
+### **6. Verify Installation:**
 - ✅ Langfuse node should be available in the node list
 - ✅ Community nodes should be disabled (controlled access)
 - ✅ Code/SSH nodes should be hidden (security)

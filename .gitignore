@@ -3,6 +3,9 @@
 .env.local
 .env.*.local
 
+# n8n configuration with sensitive data
+n8n-config.json
+
 # Docker
 .dockerignore
 
