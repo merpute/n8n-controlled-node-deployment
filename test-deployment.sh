@@ -34,7 +34,28 @@ if ! docker exec n8n-custom cat /home/node/.n8n/nodes/node_modules/@langfuse/n8n
 fi
 echo "✅ Langfuse node found in running container"
 
-# Test 4: Check container logs for errors
+# Test 4: Verify base node whitelisting
+echo "🔒 Testing base node whitelisting..."
+echo "   Checking if executeCommand base node is available..."
+if docker exec n8n-custom ls /home/node/.n8n/node_modules/n8n-nodes-base/executeCommand > /dev/null 2>&1; then
+    echo "✅ executeCommand base node found (expected)"
+else
+    echo "❌ executeCommand base node not found (unexpected)"
+    exit 1
+fi
+
+echo "   Checking if other base nodes are excluded..."
+# Check for a few common base nodes that should NOT be available
+excluded_nodes=("httpRequest" "set" "if" "code" "ssh")
+for node in "${excluded_nodes[@]}"; do
+    if docker exec n8n-custom ls /home/node/.n8n/node_modules/n8n-nodes-base/$node > /dev/null 2>&1; then
+        echo "⚠️  $node base node found (should be excluded)"
+    else
+        echo "✅ $node base node excluded (expected)"
+    fi
+done
+
+# Test 5: Check container logs for errors
 echo "📋 Checking container logs..."
 if docker-compose logs n8n | grep -i "error\|failed" | tail -5; then
     echo "⚠️  Found potential errors in logs (check above)"

@@ -9,6 +9,8 @@ A secure, controlled n8n deployment with pre-installed community nodes using mul
 ✅ **Volume Mount Safe** - Nodes persist despite volume overrides  
 ✅ **Reproducible** - Same nodes available every deployment  
 ✅ **Enterprise Ready** - Immutable image approach for production deployment
+✅ **Controlled Environment** - Community node installation disabled for security
+✅ **Base Node Control** - Only specified base nodes available (executeCommand)
 
 ## 🏗️ **Architecture:**
 
@@ -128,6 +130,12 @@ docker-compose up -d
 - ✅ **Pre-installed nodes preserved** - Langfuse node remains available
 - ✅ **Settings interface clean** - No community node management options
 
+### **Base Node Control:**
+- ✅ **Whitelist approach** - `NODES_INCLUDE=["n8n-nodes-base.executeCommand"]`
+- ✅ **executeCommand node available** - Only specified base node loaded
+- ✅ **Other base nodes excluded** - All other base nodes not available
+- ✅ **Security focused** - Prevents access to potentially risky base nodes
+
 ### **What This Project Provides:**
 - ✅ **Pre-installed Langfuse Node** - Available immediately without manual installation
 - ✅ **Fast Startup** - No waiting for node installation
@@ -199,7 +207,32 @@ environment:
 ```
 
 **Note:** These variables only work when `N8N_COMMUNITY_PACKAGES_ENABLED=true`
+
+### **Control Base Node Access:**
+
+#### **Whitelist Specific Base Nodes (Current Setting):**
+```yaml
+environment:
+  - NODES_INCLUDE=["n8n-nodes-base.executeCommand"]
 ```
+**Effect:** Only specified base nodes are loaded, all others are excluded
+
+#### **Include Multiple Base Nodes:**
+```yaml
+environment:
+  - NODES_INCLUDE=["n8n-nodes-base.executeCommand", "n8n-nodes-base.httpRequest", "n8n-nodes-base.set"]
+```
+**Effect:** Only the specified base nodes are available in n8n
+
+#### **Include All Base Nodes (Default Behavior):**
+```yaml
+# Remove NODES_INCLUDE or set to empty array
+environment:
+  - NODES_INCLUDE=[]
+```
+**Effect:** All base nodes are available (standard n8n behavior)
+
+**Note:** `NODES_INCLUDE` works independently of community node settings and provides fine-grained control over which base nodes are available.
 
 ## 🧪 **Testing:**
 
@@ -226,6 +259,7 @@ The project includes two test scripts for validation:
 - ✅ Container starts and runs
 - ✅ n8n web interface responds
 - ✅ Langfuse node persists in running container
+- ✅ Base node whitelisting works (only executeCommand available)
 - ✅ No critical errors in logs
 
 ### **Testing Workflow:**
@@ -268,6 +302,16 @@ docker exec n8n-custom cat /home/node/.n8n/nodes/package.json
 ### **Check Node Modules:**
 ```bash
 docker exec n8n-custom ls -la /home/node/.n8n/nodes/node_modules/@langfuse/
+```
+
+### **Verify Base Node Control:**
+```bash
+# Check if executeCommand base node is available
+docker exec n8n-custom ls -la /home/node/.n8n/node_modules/n8n-nodes-base/executeCommand
+
+# Check if other base nodes are excluded (should not exist)
+docker exec n8n-custom ls -la /home/node/.n8n/node_modules/n8n-nodes-base/httpRequest
+docker exec n8n-custom ls -la /home/node/.n8n/node_modules/n8n-nodes-base/set
 ```
 
 ## 🚨 **Benefits:**

@@ -18,6 +18,7 @@ services:
       - N8N_SECURE_COOKIE=false
       - N8N_RUNNERS_ENABLED=true
       - N8N_COMMUNITY_PACKAGES_ENABLED=false
+      - NODES_INCLUDE=["n8n-nodes-base.executeCommand"]
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n-config.json:/home/node/.n8n/config.json
