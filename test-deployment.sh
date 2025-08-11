@@ -37,7 +37,7 @@ echo "✅ Langfuse node found in running container"
 # Test 4: Verify base node whitelisting
 echo "🔒 Testing base node whitelisting..."
 echo "   Checking if executeCommand base node is available..."
-if docker exec n8n-custom ls /home/node/.n8n/node_modules/n8n-nodes-base/executeCommand > /dev/null 2>&1; then
+if docker exec n8n-custom ls /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/ExecuteCommand > /dev/null 2>&1; then
     echo "✅ executeCommand base node found (expected)"
 else
     echo "❌ executeCommand base node not found (unexpected)"
@@ -48,7 +48,7 @@ echo "   Checking if other base nodes are excluded..."
 # Check for a few common base nodes that should NOT be available
 excluded_nodes=("httpRequest" "set" "if" "code" "ssh")
 for node in "${excluded_nodes[@]}"; do
-    if docker exec n8n-custom ls /home/node/.n8n/node_modules/n8n-nodes-base/$node > /dev/null 2>&1; then
+    if docker exec n8n-custom ls /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/$node > /dev/null 2>&1; then
         echo "⚠️  $node base node found (should be excluded)"
     else
         echo "✅ $node base node excluded (expected)"
