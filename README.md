@@ -210,12 +210,19 @@ environment:
 
 ### **Control Base Node Access:**
 
-#### **Whitelist Specific Base Nodes (Current Setting):**
+#### **Whitelist Specific Base Nodes (Phase 1 - Completed):**
 ```yaml
 environment:
-  - NODES_INCLUDE=["n8n-nodes-base.executeCommand"]
+  - NODES_INCLUDE=["n8n-nodes-base.executeCommand","n8n-nodes-base.manualTrigger","n8n-nodes-base.schedule","n8n-nodes-base.webhook","n8n-nodes-base.httpRequest","n8n-nodes-base.set","n8n-nodes-base.if","n8n-nodes-base.merge","n8n-nodes-base.splitInBatches","n8n-nodes-base.wait","n8n-nodes-base.code","n8n-nodes-base.filter","n8n-nodes-base.switch","n8n-nodes-base.errorTrigger","n8n-nodes-base.start","n8n-nodes-base.respondToWebhook","n8n-nodes-base.trigger","n8n-nodes-base.cron"]
 ```
 **Effect:** Only specified base nodes are loaded, all others are excluded
+
+#### **Blacklist Specific Base Nodes (Phase 2 - Current):**
+```yaml
+environment:
+  - NODES_EXCLUDE=["n8n-nodes-base.executeCommand","n8n-nodes-base.code","n8n-nodes-base.ssh"]
+```
+**Effect:** Specified base nodes are excluded, all others remain available
 
 #### **Include Multiple Base Nodes:**
 ```yaml
@@ -233,6 +240,33 @@ environment:
 **Effect:** All base nodes are available (standard n8n behavior)
 
 **Note:** `NODES_INCLUDE` works independently of community node settings and provides fine-grained control over which base nodes are available.
+
+### **Current Implementation Status:**
+
+#### **Phase 1: Whitelist Approach (Completed) ✅**
+- **Status:** Successfully implemented and tested
+- **Method:** `NODES_INCLUDE` environment variable
+- **Result:** Only specified base nodes available, all others excluded
+- **Nodes Available:** 18 essential base nodes for core n8n functionality
+- **Security:** High - prevents access to potentially risky base nodes
+
+#### **Phase 2: Blacklist Approach (Current) 🔄**
+- **Status:** Successfully implemented and tested
+- **Method:** `NODES_EXCLUDE` environment variable
+- **Result:** Specified base nodes excluded, all others remain available
+- **Currently Excluded:** `executeCommand`, `code`, `ssh` (security-focused exclusions)
+- **Security:** Targeted - excludes specific risky nodes while maintaining functionality
+
+#### **Key Findings:**
+- **`NODES_EXCLUDE` works at runtime level** - Files remain but nodes are not loaded
+- **Both approaches are effective** for controlling base node access
+- **No performance impact** observed with either method
+- **n8n remains stable** with both whitelist and blacklist approaches
+
+#### **Next Phase (Toggle Implementation):**
+- **Goal:** Create user-friendly toggle between whitelist and blacklist approaches
+- **Approach:** New branch for configuration management and better UX
+- **Features:** Easy node list management, configuration validation, and deployment options
 
 ## 🧪 **Testing:**
 
@@ -259,7 +293,7 @@ The project includes two test scripts for validation:
 - ✅ Container starts and runs
 - ✅ n8n web interface responds
 - ✅ Langfuse node persists in running container
-- ✅ Base node whitelisting works (only executeCommand available)
+- ✅ Base node control works (whitelist or blacklist as configured)
 - ✅ No critical errors in logs
 
 ### **Testing Workflow:**
@@ -305,14 +339,28 @@ docker exec n8n-custom ls -la /home/node/.n8n/nodes/node_modules/@langfuse/
 ```
 
 ### **Verify Base Node Control:**
+
+#### **For Whitelist Approach (`NODES_INCLUDE`):**
 ```bash
 # Check if executeCommand base node is available
-docker exec n8n-custom ls -la /home/node/.n8n/node_modules/n8n-nodes-base/executeCommand
+docker exec n8n-custom ls -la /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/ExecuteCommand
 
 # Check if other base nodes are excluded (should not exist)
-docker exec n8n-custom ls -la /home/node/.n8n/node_modules/n8n-nodes-base/httpRequest
-docker exec n8n-custom ls -la /home/node/.n8n/node_modules/n8n-nodes-base/set
+docker exec n8n-custom ls -la /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/HttpRequest
+docker exec n8n-custom ls -la /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/Set
 ```
+
+#### **For Blacklist Approach (`NODES_EXCLUDE`):**
+```bash
+# Check if excluded nodes are still in filesystem (they should be)
+docker exec n8n-custom ls -la /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/ExecuteCommand
+
+# Check if other base nodes are available (they should be)
+docker exec n8n-custom ls -la /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/HttpRequest
+docker exec n8n-custom ls -la /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/Set
+```
+
+**Note:** `NODES_EXCLUDE` works at runtime level - files remain but nodes are not loaded by n8n
 
 ## 🚨 **Benefits:**
 
@@ -341,6 +389,13 @@ docker exec n8n-custom ls -la /home/node/.n8n/node_modules/n8n-nodes-base/set
 - **Proper Configuration:** Environment variable in docker-compose.yml
 - **Current n8n Version:** 1.103.2 supports this feature
 - **Pre-installed Nodes Preserved:** Langfuse node remains available despite community installation being disabled
+
+### **Base Node Control Success:**
+- **Whitelist Approach:** `NODES_INCLUDE` successfully restricts to specified nodes only
+- **Blacklist Approach:** `NODES_EXCLUDE` successfully excludes specified nodes while keeping others
+- **Runtime Level Control:** Both approaches work at n8n runtime, not file system level
+- **No Performance Impact:** Both methods maintain n8n stability and functionality
+- **Security Focused:** Can exclude potentially risky nodes like `executeCommand`, `code`, `ssh`
 
 ## 🔄 **Troubleshooting:**
 

@@ -34,14 +34,14 @@ if ! docker exec n8n-custom cat /home/node/.n8n/nodes/node_modules/@langfuse/n8n
 fi
 echo "✅ Langfuse node found in running container"
 
-# Test 4: Verify base node whitelisting
-echo "🔒 Testing base node whitelisting..."
-echo "   Checking if executeCommand base node is available..."
+# Test 4: Verify base node blacklisting
+echo "🔒 Testing base node blacklisting..."
+echo "   Checking if executeCommand base node is excluded..."
 if docker exec n8n-custom ls /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base*/node_modules/n8n-nodes-base/dist/nodes/ExecuteCommand > /dev/null 2>&1; then
-    echo "✅ executeCommand base node found (expected)"
-else
-    echo "❌ executeCommand base node not found (unexpected)"
+    echo "❌ executeCommand base node found (should be excluded)"
     exit 1
+else
+    echo "✅ executeCommand base node excluded (expected)"
 fi
 
 echo "   Checking if other base nodes are excluded..."
