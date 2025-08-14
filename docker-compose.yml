@@ -17,18 +17,18 @@ services:
       - GENERIC_TIMEZONE=UTC
       - N8N_SECURE_COOKIE=false
       - N8N_RUNNERS_ENABLED=true
-      - N8N_COMMUNITY_PACKAGES_ENABLED=false
-      # Whitelist approach (Phase 1 - completed)
-      # - NODES_INCLUDE=["n8n-nodes-base.executeCommand","n8n-nodes-base.manualTrigger","n8n-nodes-base.schedule","n8n-nodes-base.webhook","n8n-nodes-base.httpRequest","n8n-nodes-base.set","n8n-nodes-base.if","n8n-nodes-base.merge","n8n-nodes-base.splitInBatches","n8n-nodes-base.wait","n8n-nodes-base.code","n8n-nodes-base.filter","n8n-nodes-base.switch","n8n-nodes-base.errorTrigger","n8n-nodes-base.start","n8n-nodes-base.respondToWebhook","n8n-nodes-base.trigger","n8n-nodes-base.cron"]
-      # Blacklist approach (Phase 2 - current)
-      - NODES_EXCLUDE=["n8n-nodes-base.executeCommand","n8n-nodes-base.code","n8n-nodes-base.ssh"]
+      - N8N_COMMUNITY_PACKAGES_ENABLED=${N8N_COMMUNITY_PACKAGES_ENABLED:-false}
+      # Node Control - Set via environment variables or .env file
+      # Mode: WHITELIST_MODE=true for whitelist, false/undefined for blacklist
+      - NODES_INCLUDE=${NODES_INCLUDE:-}
+      - NODES_EXCLUDE=${NODES_EXCLUDE:-}
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n-config.json:/home/node/.n8n/config.json
     networks:
       - n8n-network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5678/healthz"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:5678/healthz"]
       interval: 30s
       timeout: 10s
       retries: 3

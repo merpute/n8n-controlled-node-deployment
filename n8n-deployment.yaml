@@ -1,0 +1,48 @@
+# n8n Deployment Configuration
+# Teams can edit this file to control which base nodes are available in n8n
+
+# Node Control Mode
+# Options: "whitelist" or "blacklist"
+mode: "blacklist"
+
+# Node Lists
+# Whitelist: Only specified nodes will be available (all others excluded)
+# Blacklist: Specified nodes will be excluded (all others available)
+nodes:
+  whitelist:
+    - "n8n-nodes-base.executeCommand"
+    - "n8n-nodes-base.manualTrigger"
+    - "n8n-nodes-base.scheduleTrigger"
+    - "n8n-nodes-base.webhook"
+    - "n8n-nodes-base.httpRequest"
+    - "n8n-nodes-base.set"
+    - "n8n-nodes-base.if"
+    - "n8n-nodes-base.merge"
+    - "n8n-nodes-base.splitInBatches"
+    - "n8n-nodes-base.wait"
+    - "n8n-nodes-base.code"
+    - "n8n-nodes-base.filter"
+    - "n8n-nodes-base.switch"
+    - "n8n-nodes-base.errorTrigger"
+    - "n8n-nodes-base.start"
+    - "n8n-nodes-base.respondToWebhook"
+    - "n8n-nodes-base.trigger"
+    - "n8n-nodes-base.cron"
+  
+  blacklist:
+    - "n8n-nodes-base.executeCommand"
+    - "n8n-nodes-base.code"
+    - "n8n-nodes-base.ssh"
+
+# Community Node Settings
+community:
+  # Disable community node installation from NPM registry
+  packagesEnabled: false
+  # Pre-installed community nodes (baked into Docker image)
+  preInstalled:
+    - "@langfuse/n8n-nodes-langfuse"
+
+# Security Notes:
+# - Whitelist mode: High security, only specified nodes available
+# - Blacklist mode: Targeted security, exclude specific nodes
+# - executeCommand, code, and ssh are commonly excluded
