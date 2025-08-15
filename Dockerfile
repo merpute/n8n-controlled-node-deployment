@@ -15,5 +15,8 @@ FROM n8nio/n8n:latest
 # Copy the pre-installed nodes from the base stage
 COPY --from=base --chown=node:node /home/node/.n8n/nodes /home/node/.n8n/nodes
 
+# Copy config file from build context (not mounted)
+COPY --chown=node:node n8n-config.json /home/node/.n8n/config.json
+
 # Set working directory
 WORKDIR /home/node/.n8n

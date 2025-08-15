@@ -24,7 +24,7 @@ services:
       - NODES_EXCLUDE=${NODES_EXCLUDE:-}
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./n8n-config.json:/home/node/.n8n/config.json
+      # - ./n8n-config.json:/home/node/.n8n/config.json
     networks:
       - n8n-network
     healthcheck:
